@@ -3,7 +3,7 @@
 Tu biblioteca de música en tu propio servidor, para escucharla con [Fonola](https://brucers.dev/fonola/) en la
 computadora y el teléfono. Las estrellas, las listas y el historial son los mismos en todos tus equipos.
 
-*Self-hosted music library server for the Fonola player. Docs are in Spanish; the setup is three commands below.*
+*Self-hosted music library server for the Fonola player. Docs are in Spanish; see the Docker commands below.*
 
 **Qué hace**
 
@@ -18,12 +18,14 @@ computadora y el teléfono. Las estrellas, las listas y el historial son los mis
 
 ## Instalar con Docker
 
-Necesitas Docker con Compose.
+Necesitas Docker con Compose. La imagen sirve en PC (amd64) y en ARM de 64 bits (Raspberry Pi 4 y 5, muchos NAS).
 
 ```bash
-git clone https://github.com/brucergb/fonola-server && cd fonola-server
-cp .env.example .env      # ábrelo y pon tu carpeta (MUSIC) y una contraseña (FONOLA_PASSWORD)
-docker compose up -d --build
+mkdir fonola-server && cd fonola-server
+curl -O https://raw.githubusercontent.com/brucergb/fonola-server/main/compose.yaml
+curl -o .env https://raw.githubusercontent.com/brucergb/fonola-server/main/.env.example
+# abre .env y pon tu carpeta (MUSIC) y una contraseña (FONOLA_PASSWORD)
+docker compose up -d
 ```
 
 En Fonola: **Ajustes → Música y servidor**, elige **Mi servidor** (en la computadora, **Servidor ytm**), escribe
@@ -31,7 +33,7 @@ En Fonola: **Ajustes → Música y servidor**, elige **Mi servidor** (en la comp
 
 Para revisar que está vivo: `http://LA-IP-DE-TU-SERVIDOR:8765/health` responde `{"ok":true}`.
 
-**Actualizar:** `git pull && docker compose up -d --build`. Tus datos se quedan.
+**Actualizar:** `docker compose pull && docker compose up -d`. Tus datos se quedan.
 
 ## Antes de usarlo, tres cosas
 

@@ -1,0 +1,54 @@
+# Al empujar una etiqueta vX.Y.Z: arma la imagen en cada procesador, la prueba y la publica en ghcr.io.
+name: Publicar
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  IMAGEN: ghcr.io/brucergb/fonola-server
+
+jobs:
+  imagen:
+    strategy:
+      matrix:
+        include:
+          - { arq: amd64, runner: ubuntu-latest }
+          - { arq: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: La etiqueta y la versión coinciden
+        run: grep -qx "__version__ = \"${GITHUB_REF_NAME#v}\"" src/fonola_server/__init__.py
+      - run: bash tools/humo.sh
+      - name: Subir la que se acaba de probar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARQ: ${{ matrix.arq }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGEN:latest" "$IMAGEN:${GITHUB_REF_NAME#v}-$ARQ"
+          docker push -q "$IMAGEN:${GITHUB_REF_NAME#v}-$ARQ"
+  juntar:
+    needs: imagen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: write
+    steps:
+      - name: Una sola etiqueta para los dos procesadores
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGEN:$v" -t "$IMAGEN:latest" "$IMAGEN:$v-amd64" "$IMAGEN:$v-arm64"

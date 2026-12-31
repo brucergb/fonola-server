@@ -6,10 +6,11 @@ tmp=$(mktemp -d) && chmod 777 "$tmp"
 export COMPOSE_PROJECT_NAME=fonola-humo MUSIC="$tmp" FONOLA_PASSWORD='clave de prueba' PORT="${PORT:-18765}" PUID="${PUID:-$(id -u)}" PGID="${PGID:-$(id -g)}"
 trap 'docker compose down -v >/dev/null 2>&1; rm -rf "$tmp"' EXIT
 
-docker compose build --quiet
-docker run --rm --user "$PUID:$PGID" -v "$tmp:/music" --entrypoint ffmpeg fonola-server -v error -f lavfi -i sine=duration=2 \
+imagen=$(docker compose config --images)
+docker build -q -t "$imagen" .
+docker run --rm --user "$PUID:$PGID" -v "$tmp:/music" --entrypoint ffmpeg "$imagen" -v error -f lavfi -i sine=duration=2 \
   -metadata title=Sol -metadata artist=Ana "/music/Ana - Sol.mp3"
-docker compose up -d
+docker compose up -d --pull never
 url="http://127.0.0.1:$PORT"
 for _ in $(seq 30); do curl -fsS "$url/health" >/dev/null 2>&1 && break; sleep 1; done
 

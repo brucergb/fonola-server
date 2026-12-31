@@ -1,8 +1,7 @@
-# Copia .env.example como .env, pon tu carpeta y tu contraseña, y corre: docker compose up -d --build
+# Copia .env.example como .env, pon tu carpeta y tu contraseña, y corre: docker compose up -d
 services:
   fonola:
-    build: .
-    image: fonola-server
+    image: ghcr.io/brucergb/fonola-server:latest
     restart: unless-stopped
     # El dueño de tu carpeta de música (en Linux: `id -u` e `id -g`)
     user: "${PUID:-1000}:${PGID:-1000}"
