@@ -1,0 +1,36 @@
+[project]
+name = "fonola-server"
+dynamic = ["version"]
+description = "Tu biblioteca de música en tu propio servidor, para escucharla con Fonola"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "mutagen",
+    "numpy",
+    "pillow",
+    "requests",
+    "uvicorn[standard]",
+]
+
+[project.optional-dependencies]
+dev = ["httpx", "pytest", "ruff"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "fonola_server.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Query", "fastapi.Depends"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

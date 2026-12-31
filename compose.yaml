@@ -1,0 +1,32 @@
+# Copia .env.example como .env, pon tu carpeta y tu contraseña, y corre: docker compose up -d --build
+services:
+  fonola:
+    build: .
+    image: fonola-server
+    restart: unless-stopped
+    # El dueño de tu carpeta de música (en Linux: `id -u` e `id -g`)
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "${PORT:-8765}:8765"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      FONOLA_PASSWORD: ${FONOLA_PASSWORD:?pon una contraseña de 12 caracteres o más en el archivo .env}
+      # Opcionales (en blanco = apagado)
+      FONOLA_ACOUSTID_KEY: ${FONOLA_ACOUSTID_KEY:-}
+      FONOLA_SIMILAR: ${FONOLA_SIMILAR:-}
+      FONOLA_WRITE_RATINGS: ${FONOLA_WRITE_RATINGS:-}
+      FONOLA_OLLAMA_URL: ${FONOLA_OLLAMA_URL:-}
+      FONOLA_OLLAMA_MODEL: ${FONOLA_OLLAMA_MODEL:-}
+    volumes:
+      - "${MUSIC:?pon la ruta de tu música en el archivo .env}:/music"
+      - fonola-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # El primer análisis de la biblioteca usa todo lo que le des: con 2 núcleos no estorba
+    cpus: 2
+    mem_limit: 1g
+
+volumes:
+  fonola-data:
