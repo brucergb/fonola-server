@@ -28,7 +28,7 @@ curl -o .env https://raw.githubusercontent.com/brucergb/fonola-server/main/.env.
 docker compose up -d
 ```
 
-En Fonola: **Ajustes → Música y servidor**, elige **Mi servidor** (en la computadora, **Servidor ytm**), escribe
+En Fonola: **Ajustes → Música y servidor**, elige **Mi servidor**, escribe
 `http://LA-IP-DE-TU-SERVIDOR:8765` y la contraseña, y guarda. Necesitas Fonola 0.2.59 o más nueva. La primera vez tarda según el tamaño de tu biblioteca, porque lee las etiquetas de cada archivo.
 
 Para revisar que está vivo: `http://LA-IP-DE-TU-SERVIDOR:8765/health` responde `{"ok":true}`.
